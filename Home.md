@@ -4,6 +4,10 @@
 
 # Extract feed URL from website
 
+From https://github.com/emacs-elfeed/elfeed/issues/249
+
+I couldn't find a function to do this, so I came up with this. It uses the s, org-web-tools, and esxml packages. I don't know if it is something you'd want to include in Elfeed (the dependencies could be eliminated, of course...and I should have used Elfeed's XML library, haha), but in case you or users might find it useful, here it is:
+
 ~~~ elisp
 (cl-defun ap/feed-for-url (url &key (prefer 'atom) (all nil))
     "Return feed URL for web page at URL.
