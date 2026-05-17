@@ -2,32 +2,6 @@
 
 * [unpackaged/elfeed-filter-hydra: Easily configure Elfeed filters with a Hydra](https://github.com/alphapapa/unpackaged.el#filter-hydra)
 
-# Group entries in search buffer by feed with separators
-
-https://github.com/emacs-elfeed/elfeed/issues/222
-
-~~~ elisp
-(defun +elfeed-search-feed-groups ()
-  (remove-overlays (point-min) (point-max) 'category #'+elfeed-search-feed-groups)
-  (let (last)
-    (save-excursion
-      (goto-char (point-min))
-      (while (not (eobp))
-        (when-let* ((entry (get-text-property (point) 'elfeed-entry))
-                    (feed (elfeed-entry-feed entry))
-                    ((not (equal (elfeed-feed-id feed) last))))
-          (let ((ov (make-overlay (pos-bol) (pos-eol))))
-            (overlay-put ov 'category #'+elfeed-search-feed-groups)
-            (overlay-put ov 'before-string
-                         (concat "\n" (propertize (concat (elfeed-feed-title feed) "\n")
-                                                  'face '(:underline t :extend t)))))
-          (setq last (elfeed-feed-id feed)))
-        (forward-line)))))
-
-(add-hook 'elfeed-search-update-hook #'+elfeed-search-feed-groups)
-(setq elfeed-search-sort-function #'elfeed-search-group-by-feed)
-~~~
-
 # Extract feed URL from website
 
 From https://github.com/emacs-elfeed/elfeed/issues/249
