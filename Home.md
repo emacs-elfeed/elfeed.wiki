@@ -75,3 +75,74 @@ interactively, insert the URL at point."
       (elfeed-db-save))))
 ~~~
 
+# Navigate to next/previous entry in the same feed
+
+## Elfeed Search
+~~~elisp
+(defun my/elfeed-search-previous-from-feed (entry)
+  (interactive (list (elfeed-search-selected t))
+	       elfeed-search-mode)
+  (let ((feed (elfeed-entry-feed entry))
+	(end-pos (point)))
+    (save-excursion
+      (forward-line -1)
+      (while (and (not (equal feed (elfeed-entry-feed (elfeed-search-selected t))))
+		  (not (bobp)))
+	(forward-line -1))
+      (if (equal (point) end-pos)
+	  (user-error "Beginning of buffer"))
+      (if (equal feed (elfeed-entry-feed (elfeed-search-selected t)))
+	  (setf end-pos (point))
+	(user-error "No previous entry from feed that matches filter")))
+    (goto-char end-pos)))
+
+(defun my/elfeed-search-next-from-feed (entry)
+  (interactive (list (elfeed-search-selected t))
+	       elfeed-search-mode)
+  (let ((feed (elfeed-entry-feed entry))
+	(end-pos (point)))
+    (if (save-excursion (forward-line) (eobp))
+	(user-error "End of buffer")
+      (save-excursion
+	(forward-line)
+	(while (and (not (eobp))
+		    (not (equal feed (elfeed-entry-feed (elfeed-search-selected t)))))
+	  (forward-line))
+	(if (and (elfeed-search-selected t)
+		 (equal feed (elfeed-entry-feed (elfeed-search-selected t))))
+	    (setf end-pos (point))
+	  (user-error "No next entry from feed that matches filter")))
+      (goto-char end-pos))))
+~~~
+
+## Elfeed Show
+~~~elisp
+(defun my/elfeed-show-previous-from-feed (entry)
+   "Display the previous entry from the same feed as ENTRY."
+   (interactive (list elfeed-show-entry)
+		elfeed-show-mode)
+   (let* ((current-entry-seen-p)
+	  (entry-to-show (with-elfeed-db-visit (db-entry feed)
+			   (when (equal feed (elfeed-entry-feed entry))
+			     (if current-entry-seen-p
+				 (elfeed-db-return db-entry)
+			       (when (equal entry db-entry)
+				 (setf current-entry-seen-p t)))))))
+     (if entry-to-show
+	 (elfeed-show-entry entry-to-show)
+       (user-error "No previous entry from this feed"))))
+
+ (defun my/elfeed-show-next-from-feed (entry)
+   "Display the next entry from the same feed as ENTRY."
+   (interactive (list elfeed-show-entry)
+		elfeed-show-mode)
+   (let* ((most-recent-entry)
+	  (entry-to-show (with-elfeed-db-visit (db-entry feed)
+			   (when (equal feed (elfeed-entry-feed entry))
+			     (when (equal entry db-entry)
+			       (elfeed-db-return most-recent-entry))
+			     (setf most-recent-entry db-entry)))))
+     (if entry-to-show
+	 (elfeed-show-entry entry-to-show)
+       (user-error "No next entry from this feed"))))
+~~~
