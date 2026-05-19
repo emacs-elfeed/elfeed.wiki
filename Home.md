@@ -77,6 +77,8 @@ interactively, insert the URL at point."
 
 # Navigate to next/previous entry in the same feed
 
+If standard date sorting is used, you cannot easily move to the previous or next entry from the same feed. The commands given below serve this purpose. As an alternative you can group by feed by setting `(setq elfeed-search-sort-function #'elfeed-search-group-by-feed)`.
+
 ## Elfeed Search
 ~~~elisp
 (defun my/elfeed-search-previous-from-feed (entry)
