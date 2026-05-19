@@ -54,3 +54,24 @@ interactively, insert the URL at point."
 ;; (ap/feed-for-url "http://soylentnews.org/" :prefer 'rss)
 ;; (ap/feed-for-url "http://soylentnews.org/" :all t)
 ~~~
+
+# Fetch new feeds
+
+~~~elisp
+(defun my/elfeed-fetch-new-feeds ()
+  "Update all feeds with zero entries."
+  (interactive)
+  (when (= 0 (elfeed-queue-count-total))
+    (let ((all-feeds (make-hash-table :test 'equal)))
+      (dolist (feed (elfeed-feed-list))
+	(setf (gethash feed all-feeds) t))
+      (with-elfeed-db-visit (entry feed)
+	(remhash (elfeed-feed-url feed) all-feeds))
+      (maphash (lambda (url _value)
+		 (when url
+		   (elfeed-update-feed url t)))
+	       all-feeds)
+      (run-hooks 'elfeed-update-init-hooks)
+      (elfeed-db-save))))
+~~~
+
